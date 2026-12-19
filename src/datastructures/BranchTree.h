@@ -1,0 +1,138 @@
+#ifndef BRANCH_TREE_H
+#define BRANCH_TREE_H
+
+#include "../exceptions/VcsException.h"
+
+template <typename T>
+class BranchTree {
+private:
+    struct Node {
+        T data;
+        Node* parent;
+        Node* firstChild;
+        Node* nextSibling;
+
+        Node(const T& value) {
+            data = value;
+            parent = nullptr;
+            firstChild = nullptr;
+            nextSibling = nullptr;
+        }
+    };
+
+    Node* root;
+    int currentSize;
+
+    Node* findNode(Node* node, const T& value) const {
+        if (node == nullptr)
+            return nullptr;
+
+        if (node->data == value)
+            return node;
+
+        Node* child = node->firstChild;
+
+        while (child != nullptr) {
+            Node* result = findNode(child, value);
+
+            if (result != nullptr)
+                return result;
+
+            child = child->nextSibling;
+        }
+
+        return nullptr;
+    }
+
+    void clearNode(Node* node) {
+        if (node == nullptr)
+            return;
+
+        Node* child = node->firstChild;
+
+        while (child != nullptr) {
+            Node* next = child->nextSibling;
+            clearNode(child);
+            child = next;
+        }
+
+        delete node;
+    }
+
+public:
+    BranchTree() {
+        root = nullptr;
+        currentSize = 0;
+    }
+
+    ~BranchTree() {
+        clear();
+    }
+
+    void setRoot(const T& value) {
+        if (root != nullptr)
+            throw VcsException("Tree already has a root");
+
+        root = new Node(value);
+        currentSize++;
+    }
+
+    void addChild(const T& parentValue, const T& childValue) {
+        if (root == nullptr)
+            throw VcsException("Tree is empty");
+
+        if (findNode(root, childValue) != nullptr)
+            throw VcsException("Node already exists");
+
+        Node* parentNode = findNode(root, parentValue);
+
+        if (parentNode == nullptr)
+            throw VcsException("Parent node not found");
+
+        Node* newNode = new Node(childValue);
+        newNode->parent = parentNode;
+
+        if (parentNode->firstChild == nullptr) {
+            parentNode->firstChild = newNode;
+        }
+        else {
+            Node* current = parentNode->firstChild;
+
+            while (current->nextSibling != nullptr)
+                current = current->nextSibling;
+
+            current->nextSibling = newNode;
+        }
+
+        currentSize++;
+    }
+
+    T& find(const T& value) {
+        Node* result = findNode(root, value);
+
+        if (result == nullptr)
+            throw VcsException("Node not found");
+
+        return result->data;
+    }
+
+    bool contains(const T& value) const {
+        return findNode(root, value) != nullptr;
+    }
+
+    bool isEmpty() const {
+        return root == nullptr;
+    }
+
+    int size() const {
+        return currentSize;
+    }
+
+    void clear() {
+        clearNode(root);
+        root = nullptr;
+        currentSize = 0;
+    }
+};
+
+#endif
