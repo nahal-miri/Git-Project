@@ -29,8 +29,23 @@ public:
         currentSize = 0;
     }
 
-    MyLinkedList(const MyLinkedList& other) : head(nullptr), tail(nullptr), currentSize(0) {
-        copyFrom(other);
+    MyLinkedList(const MyLinkedList& other) {
+        head = nullptr;
+        tail = nullptr;
+        currentSize = 0;
+
+        try {
+            Node* current = other.head;
+
+            while (current != nullptr) {
+                addLast(current->data);
+                current = current->next;
+            }
+        }
+        catch (...) {
+            clear();
+            throw;
+        }
     }
 
     MyLinkedList& operator=(const MyLinkedList& other) {
@@ -42,10 +57,7 @@ public:
         return *this;
     }
 
-    MyLinkedList(MyLinkedList&& other) noexcept
-        : head(other.head),
-          tail(other.tail),
-          currentSize(other.currentSize) {
+    MyLinkedList(MyLinkedList&& other) noexcept : head(other.head), tail(other.tail), currentSize(other.currentSize) {
         other.head = nullptr;
         other.tail = nullptr;
         other.currentSize = 0;
