@@ -35,6 +35,73 @@ public:
         heap = new T[capacity];
     }
 
+    MyPriorityQueue(const MyPriorityQueue& other) {
+        capacity = other.capacity;
+        currentSize = other.currentSize;
+
+        heap = new T[capacity];
+
+        try {
+            for (int i = 0; i < currentSize; i++)
+                heap[i] = other.heap[i];
+        }
+        catch (...) {
+            delete[] heap;
+            throw;
+        }
+    }
+
+    MyPriorityQueue& operator=(const MyPriorityQueue& other) {
+        if (this == &other)
+            return *this;
+
+        T* newHeap = new T[other.capacity];
+
+        try {
+            for (int i = 0; i < other.currentSize; i++)
+                newHeap[i] = other.heap[i];
+        }
+        catch (...) {
+            delete[] newHeap;
+            throw;
+        }
+
+        delete[] heap;
+
+        heap = newHeap;
+        capacity = other.capacity;
+        currentSize = other.currentSize;
+
+        return *this;
+    }
+
+    MyPriorityQueue(MyPriorityQueue&& other) noexcept {
+        heap = other.heap;
+        capacity = other.capacity;
+        currentSize = other.currentSize;
+
+        other.heap = nullptr;
+        other.capacity = 0;
+        other.currentSize = 0;
+    }
+
+    MyPriorityQueue& operator=(MyPriorityQueue&& other) noexcept {
+        if (this == &other)
+            return *this;
+
+        delete[] heap;
+
+        heap = other.heap;
+        capacity = other.capacity;
+        currentSize = other.currentSize;
+
+        other.heap = nullptr;
+        other.capacity = 0;
+        other.currentSize = 0;
+
+        return *this;
+    }
+
     ~MyPriorityQueue() {
         delete[] heap;
     }

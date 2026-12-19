@@ -186,10 +186,82 @@ private:
         delete node;
     }
 
+
+    void copyTree(Node* source, Node*& destination) {
+        if (source == nullptr) {
+            destination = nullptr;
+            return;
+        }
+
+        destination = new Node(source->key, source->value);
+        destination->height = source->height;
+
+        try {
+            copyTree(source->left, destination->left);
+            copyTree(source->right, destination->right);
+        }
+        catch (...) {
+            clearNode(destination);
+            destination = nullptr;
+            throw;
+        }
+    }
+
 public:
     AVLTree() {
         root = nullptr;
         currentSize = 0;
+    }
+
+    AVLTree(const AVLTree& other) {
+        root = nullptr;
+        currentSize = 0;
+
+        try {
+            copyTree(other.root, root);
+            currentSize = other.currentSize;
+        }
+        catch (...) {
+            clearNode(root);
+            throw;
+        }
+    }
+
+    AVLTree& operator=(const AVLTree& other) {
+        if (this == &other)
+            return *this;
+
+        Node* newRoot = nullptr;
+        copyTree(other.root, newRoot);
+
+        clearNode(root);
+        root = newRoot;
+        currentSize = other.currentSize;
+
+        return *this;
+    }
+
+    AVLTree(AVLTree&& other) noexcept {
+        root = other.root;
+        currentSize = other.currentSize;
+
+        other.root = nullptr;
+        other.currentSize = 0;
+    }
+
+    AVLTree& operator=(AVLTree&& other) noexcept {
+        if (this == &other)
+            return *this;
+
+        clearNode(root);
+
+        root = other.root;
+        currentSize = other.currentSize;
+
+        other.root = nullptr;
+        other.currentSize = 0;
+
+        return *this;
     }
 
     ~AVLTree() {

@@ -78,6 +78,121 @@ public:
             table[i] = nullptr;
     }
 
+    MyHashMap(const MyHashMap& other) {
+        capacity = other.capacity;
+        currentSize = 0;
+
+        table = new Node*[capacity];
+
+        for (int i = 0; i < capacity; i++)
+            table[i] = nullptr;
+
+        try {
+            for (int i = 0; i < capacity; i++) {
+                Node* current = other.table[i];
+
+                while (current != nullptr) {
+                    Node* newNode = new Node(current->key, current->value);
+
+                    if (table[i] == nullptr) {
+                        table[i] = newNode;
+                    } else {
+                        Node* temp = table[i];
+
+                        while (temp->next != nullptr)
+                            temp = temp->next;
+
+                        temp->next = newNode;
+                    }
+
+                    currentSize++;
+                    current = current->next;
+                }
+            }
+        }
+        catch (...) {
+            clear();
+            delete[] table;
+            throw;
+        }
+    }
+
+    MyHashMap& operator=(const MyHashMap& other) {
+        if (this == &other)
+            return *this;
+
+        clear();
+        delete[] table;
+
+        capacity = other.capacity;
+        currentSize = 0;
+        table = new Node*[capacity];
+
+        for (int i = 0; i < capacity; i++)
+            table[i] = nullptr;
+
+        try {
+            for (int i = 0; i < capacity; i++) {
+                Node* current = other.table[i];
+
+                while (current != nullptr) {
+                    Node* newNode = new Node(current->key, current->value);
+
+                    if (table[i] == nullptr) {
+                        table[i] = newNode;
+                    } else {
+                        Node* temp = table[i];
+
+                        while (temp->next != nullptr)
+                            temp = temp->next;
+
+                        temp->next = newNode;
+                    }
+
+                    currentSize++;
+                    current = current->next;
+                }
+            }
+        }
+        catch (...) {
+            clear();
+            delete[] table;
+            table = nullptr;
+            capacity = 0;
+            throw;
+        }
+
+        return *this;
+    }
+
+    MyHashMap(MyHashMap&& other) noexcept {
+        table = other.table;
+        capacity = other.capacity;
+        currentSize = other.currentSize;
+
+        other.table = nullptr;
+        other.capacity = 0;
+        other.currentSize = 0;
+    }
+
+    MyHashMap& operator=(MyHashMap&& other) noexcept {
+        if (this == &other)
+            return *this;
+
+        clear();
+        delete[] table;
+
+        table = other.table;
+        capacity = other.capacity;
+        currentSize = other.currentSize;
+
+        other.table = nullptr;
+        other.capacity = 0;
+        other.currentSize = 0;
+
+        return *this;
+    }
+
     ~MyHashMap() {
         clear();
         delete[] table;

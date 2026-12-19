@@ -29,6 +29,43 @@ public:
         currentSize = 0;
     }
 
+    MyLinkedList(const MyLinkedList& other) : head(nullptr), tail(nullptr), currentSize(0) {
+        copyFrom(other);
+    }
+
+    MyLinkedList& operator=(const MyLinkedList& other) {
+        if (this != &other) {
+            MyLinkedList temp(other);
+            swap(temp);
+        }
+
+        return *this;
+    }
+
+    MyLinkedList(MyLinkedList&& other) noexcept
+        : head(other.head),
+          tail(other.tail),
+          currentSize(other.currentSize) {
+        other.head = nullptr;
+        other.tail = nullptr;
+        other.currentSize = 0;
+    }
+
+    MyLinkedList& operator=(MyLinkedList&& other) noexcept {
+        if (this != &other) {
+            clear();
+
+            head = other.head;
+            tail = other.tail;
+            currentSize = other.currentSize;
+
+            other.head = nullptr;
+            other.tail = nullptr;
+            other.currentSize = 0;
+        }
+        return *this;
+    }
+
     ~MyLinkedList() {
         clear();
     }

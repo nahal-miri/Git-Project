@@ -59,10 +59,82 @@ private:
         delete node;
     }
 
+
+    void copyTree(Node* source, Node*& destination, Node* parent) {
+        if (source == nullptr) {
+            destination = nullptr;
+            return;
+        }
+
+        destination = new Node(source->data);
+        destination->parent = parent;
+
+        try {
+            copyTree(source->firstChild, destination->firstChild, destination);
+            copyTree(source->nextSibling, destination->nextSibling, parent);
+        }
+        catch (...) {
+            clearNode(destination);
+            destination = nullptr;
+            throw;
+        }
+    }
+
 public:
     BranchTree() {
         root = nullptr;
         currentSize = 0;
+    }
+
+    BranchTree(const BranchTree& other) {
+        root = nullptr;
+        currentSize = 0;
+
+        try {
+            copyTree(other.root, root, nullptr);
+            currentSize = other.currentSize;
+        }
+        catch (...) {
+            clearNode(root);
+            throw;
+        }
+    }
+
+    BranchTree& operator=(const BranchTree& other) {
+        if (this == &other)
+            return *this;
+
+        Node* newRoot = nullptr;
+        copyTree(other.root, newRoot, nullptr);
+
+        clearNode(root);
+        root = newRoot;
+        currentSize = other.currentSize;
+
+        return *this;
+    }
+
+    BranchTree(BranchTree&& other) noexcept {
+        root = other.root;
+        currentSize = other.currentSize;
+
+        other.root = nullptr;
+        other.currentSize = 0;
+    }
+
+    BranchTree& operator=(BranchTree&& other) noexcept {
+        if (this == &other)
+            return *this;
+
+        clearNode(root);
+
+        root = other.root;
+        currentSize = other.currentSize;
+
+        other.root = nullptr;
+        other.currentSize = 0;
+
+        return *this;
     }
 
     ~BranchTree() {

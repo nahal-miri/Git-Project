@@ -107,10 +107,81 @@ private:
         delete node;
     }
 
+
+    void copyTree(Node* source, Node*& destination) {
+        if (source == nullptr) {
+            destination = nullptr;
+            return;
+        }
+
+        destination = new Node(source->key, source->value);
+
+        try {
+            copyTree(source->left, destination->left);
+            copyTree(source->right, destination->right);
+        }
+        catch (...) {
+            clearNode(destination);
+            destination = nullptr;
+            throw;
+        }
+    }
+
 public:
     BST() {
         root = nullptr;
         currentSize = 0;
+    }
+
+    BST(const BST& other) {
+        root = nullptr;
+        currentSize = 0;
+
+        try {
+            copyTree(other.root, root);
+            currentSize = other.currentSize;
+        }
+        catch (...) {
+            clearNode(root);
+            throw;
+        }
+    }
+
+    BST& operator=(const BST& other) {
+        if (this == &other)
+            return *this;
+
+        Node* newRoot = nullptr;
+        copyTree(other.root, newRoot);
+
+        clearNode(root);
+        root = newRoot;
+        currentSize = other.currentSize;
+
+        return *this;
+    }
+
+    BST(BST&& other) noexcept {
+        root = other.root;
+        currentSize = other.currentSize;
+
+        other.root = nullptr;
+        other.currentSize = 0;
+    }
+
+    BST& operator=(BST&& other) noexcept {
+        if (this == &other)
+            return *this;
+
+        clearNode(root);
+
+        root = other.root;
+        currentSize = other.currentSize;
+
+        other.root = nullptr;
+        other.currentSize = 0;
+
+        return *this;
     }
 
     ~BST() {

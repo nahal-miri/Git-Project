@@ -59,6 +59,33 @@ public:
         return *this;
     }
 
+    MyArrayList(MyArrayList&& other) noexcept {
+        data = other.data;
+        capacity = other.capacity;
+        currentSize = other.currentSize;
+
+        other.data = nullptr;
+        other.capacity = 0;
+        other.currentSize = 0;
+    }
+
+    MyArrayList& operator=(MyArrayList&& other) noexcept {
+        if (this == &other)
+            return *this;
+
+        delete[] data;
+
+        data = other.data;
+        capacity = other.capacity;
+        currentSize = other.currentSize;
+
+        other.data = nullptr;
+        other.capacity = 0;
+        other.currentSize = 0;
+
+        return *this;
+    }
+
     ~MyArrayList() {
         delete[] data;
     }
