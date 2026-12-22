@@ -80,6 +80,21 @@ private:
         }
     }
 
+    template <typename Func>
+    void preorderTraversal(Node* node, Func action) const {
+        if (node == nullptr)
+            return;
+
+        action(node->data);
+
+        Node* child = node->firstChild;
+
+        while (child != nullptr) {
+            preorderTraversal(child, action);
+            child = child->nextSibling;
+        }
+    }
+
 public:
     BranchTree() {
         root = nullptr;
@@ -186,6 +201,11 @@ public:
             throw VcsException("Node not found");
 
         return result->data;
+    }
+
+    template <typename Func>
+    void preorderTraversal(Func action) const {
+        preorderTraversal(root, action);
     }
 
     bool contains(const T& value) const {

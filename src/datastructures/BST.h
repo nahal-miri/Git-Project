@@ -127,6 +127,16 @@ private:
         }
     }
 
+    template <typename Func>
+    void inorderTraversal(Node* node, Func action) const {
+        if (node == nullptr)
+            return;
+
+        inorderTraversal(node->left, action);
+        action(node->key, node->value);
+        inorderTraversal(node->right, action);
+    }
+
 public:
     BST() {
         root = nullptr;
@@ -199,6 +209,11 @@ public:
             throw VcsException("BST: Key not found");
 
         return result->value;
+    }
+
+    template <typename Func>
+    void inorderTraversal(Func action) const {
+        inorderTraversal(root, action);
     }
 
     bool contains(const K& key) const {
