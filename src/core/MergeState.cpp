@@ -18,6 +18,10 @@ void MergeState::setDestinationCommitHash(const std::string& hash) {
     destinationCommitHash = hash;
 }
 
+void MergeState::setBaseCommitHash(const std::string& hash) {
+    baseCommitHash = hash;
+}
+
 void MergeState::addConflict(const Conflict& conflict) {
     conflicts.add(conflict);
 }
@@ -46,6 +50,18 @@ const MyArrayList<Conflict>& MergeState::getConflicts() const {
     return conflicts;
 }
 
+const std::string& MergeState::getBaseCommitHash() const {
+    return baseCommitHash;
+}
+
 bool MergeState::hasConflicts() const {
     return !conflicts.isEmpty();
+}
+
+bool MergeState::isInProgress() const {
+    return !sourceBranch.empty();
+}
+
+void MergeState::clear() {
+    *this = MergeState();
 }

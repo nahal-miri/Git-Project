@@ -10,6 +10,14 @@ void Config::setAuthorEmail(const std::string& email) {
     authorEmail = email;
 }
 
+void Config::setRemotePath(const std::string& path) {
+    remotePath = path;
+}
+
+const std::string& Config::getRemotePath() const {
+    return remotePath;
+}
+
 const std::string& Config::getAuthorName() const {
     return authorName;
 }

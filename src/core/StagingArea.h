@@ -12,6 +12,8 @@ private:
 public:
     StagingArea();
 
+    const AVLTree<std::string, StagingEntry>& getEntries() const;
+
     void addEntry(const StagingEntry& e);
     void removeEntry(const std::string& p);
     StagingEntry* findEntry(const std::string& p);

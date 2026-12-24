@@ -2,6 +2,17 @@
 
 Repository::Repository() : head(""), detached(false) {}
 
+void Repository::clear() {
+    commits.clear();
+    branches.clear();
+    references.clear();
+    stagingArea.clear();
+    config = Config();
+    mergeState.clear();
+    head = "";
+    detached = false;
+}
+
 void Repository::setHead(const std::string& value, bool isDetached) {
     head = value;
     detached = isDetached;

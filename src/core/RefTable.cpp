@@ -14,6 +14,10 @@ void RefTable::removeReference(const std::string& branchName) {
     references.remove(branchName);
 }
 
+void RefTable::clear() {
+    references.clear();
+}
+
 bool RefTable::hasReference(const std::string& branchName) const {
     return references.contains(branchName);
 }

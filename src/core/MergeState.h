@@ -11,6 +11,7 @@ private:
     std::string destinationBranch;
     std::string sourceCommitHash;
     std::string destinationCommitHash;
+    std::string baseCommitHash;
 
     MyArrayList<Conflict> conflicts;
 
@@ -21,6 +22,7 @@ public:
     void setDestinationBranch(const std::string& branch);
     void setSourceCommitHash(const std::string& hash);
     void setDestinationCommitHash(const std::string& hash);
+    void setBaseCommitHash(const std::string& hash);
 
     void addConflict(const Conflict& conflict);
     void removeConflict(int index);
@@ -30,8 +32,11 @@ public:
     const std::string& getSourceCommitHash() const;
     const std::string& getDestinationCommitHash() const;
     const MyArrayList<Conflict>& getConflicts() const;
+    const std::string& getBaseCommitHash() const;
 
     bool hasConflicts() const;
+    bool isInProgress() const;
+    void clear();
 };
 
 #endif

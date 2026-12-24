@@ -23,6 +23,7 @@ public:
     const std::string& getAuthor() const;
     long long getTimestamp() const;
     const std::string& getMessage() const;
+    const AVLTree<std::string, TrackedFile>& getFiles() const;
 
     void setAuthor(std::string authorName);
     void setMessage(std::string commitMessage);

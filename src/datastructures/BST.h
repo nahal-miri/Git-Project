@@ -12,12 +12,7 @@ private:
         Node* left;
         Node* right;
 
-        Node(const K& k, const V& v) {
-            key = k;
-            value = v;
-            left = nullptr;
-            right = nullptr;
-        }
+        Node(const K& k, const V& v) : key(k), value(v), left(nullptr), right(nullptr) {}
     };
 
     Node* root;
@@ -90,9 +85,7 @@ private:
             node->value = successor->value;
 
             bool ignored = false;
-            node->right = removeNode(
-                node->right, successor->key, ignored
-            );
+            node->right = removeNode(node->right, successor->key, ignored);
         }
 
         return node;
@@ -135,6 +128,16 @@ private:
         inorderTraversal(node->left, action);
         action(node->key, node->value);
         inorderTraversal(node->right, action);
+    }
+
+    template <typename Func>
+    void preorderTraversal(Node* node, Func action) const {
+        if (node == nullptr)
+            return;
+
+        action(node->key, node->value);
+        preorderTraversal(node->left, action);
+        preorderTraversal(node->right, action);
     }
 
 public:
@@ -214,6 +217,11 @@ public:
     template <typename Func>
     void inorderTraversal(Func action) const {
         inorderTraversal(root, action);
+    }
+
+    template <typename Func>
+    void preorderTraversal(Func action) const {
+        preorderTraversal(root, action);
     }
 
     bool contains(const K& key) const {

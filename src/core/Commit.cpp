@@ -23,6 +23,10 @@ const std::string& Commit::getMessage() const {
     return message;
 }
 
+const AVLTree<std::string, TrackedFile>& Commit::getFiles() const {
+    return files;
+}
+
 void Commit::setAuthor(std::string authorName) {
     author = authorName;
 }

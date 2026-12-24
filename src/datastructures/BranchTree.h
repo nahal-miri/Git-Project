@@ -2,6 +2,8 @@
 #define BRANCH_TREE_H
 
 #include "../exceptions/VcsException.h"
+#include "MyLinkedList.h"
+#include <string>
 
 template <typename T>
 class BranchTree {
@@ -11,6 +13,8 @@ private:
         Node* parent;
         Node* firstChild;
         Node* nextSibling;
+        std::string forkPoint;
+        MyLinkedList<std::string> history;
 
         Node(const T& value) {
             data = value;
@@ -68,6 +72,8 @@ private:
 
         destination = new Node(source->data);
         destination->parent = parent;
+        destination->forkPoint = source->forkPoint;
+        destination->history = source->history;
 
         try {
             copyTree(source->firstChild, destination->firstChild, destination);
@@ -93,6 +99,54 @@ private:
             preorderTraversal(child, action);
             child = child->nextSibling;
         }
+    }
+
+    template <typename Func>
+    void preorderTraversalWithParent(Node* node, Func action) const {
+        if (node == nullptr)
+            return;
+
+        if (node->parent == nullptr)
+            action(node->data, nullptr);
+        else
+            action(node->data, &node->parent->data);
+
+        Node* child = node->firstChild;
+
+        while (child != nullptr) {
+            preorderTraversalWithParent(child, action);
+            child = child->nextSibling;
+        }
+    }
+
+    Node* findForkNode(Node* node, const T& value) const {
+        if (node == nullptr)
+            return nullptr;
+
+        if (node->data == value)
+            return node;
+
+        Node* child = node->firstChild;
+
+        while (child != nullptr) {
+            Node* result = findForkNode(child, value);
+
+            if (result != nullptr)
+                return result;
+
+            child = child->nextSibling;
+        }
+
+        return nullptr;
+    }
+
+    Node* requireNode(const T& value) const {
+        Node* node = findNode(root, value);
+
+        if (node == nullptr)
+            throw VcsException("Branch not found");
+
+        return node;
     }
 
 public:
@@ -224,6 +278,44 @@ public:
         clearNode(root);
         root = nullptr;
         currentSize = 0;
+    }
+
+    template <typename Func>
+    void preorderTraversalWithParent(Func action) const {
+        preorderTraversalWithParent(root, action);
+    }
+
+    void addCommit(const T& branchName, const std::string& commitHash) {
+        requireNode(branchName)->history.addLast(commitHash);
+    }
+
+    void addCommitFirst(const T& branchName, const std::string& commitHash) {
+        requireNode(branchName)->history.addFirst(commitHash);
+    }
+
+    const MyLinkedList<std::string>& getHistory(const T& branchName) const {
+        return requireNode(branchName)->history;
+    }
+
+    const T* getParentName(const T& branchName) const {
+        Node* node = requireNode(branchName);
+        return node->parent == nullptr ? nullptr : &node->parent->data;
+    }
+
+    void setForkPoint(const T& branchName, const std::string& forkPoint) {
+        Node* node = findForkNode(root, branchName);
+
+        if (node != nullptr)
+            node->forkPoint = forkPoint;
+    }
+
+    std::string getForkPoint(const T& branchName) const {
+        Node* node = findForkNode(root, branchName);
+
+        if (node == nullptr)
+            return "";
+
+        return node->forkPoint;
     }
 };
 

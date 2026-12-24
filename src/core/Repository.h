@@ -27,6 +27,8 @@ private:
 public:
     Repository();
 
+    void clear();
+
     void setHead(const std::string& value, bool isDetached);
 
     const std::string& getHead() const;

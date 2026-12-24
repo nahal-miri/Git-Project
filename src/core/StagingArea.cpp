@@ -2,6 +2,10 @@
 
 StagingArea::StagingArea() {}
 
+const AVLTree<std::string, StagingEntry>& StagingArea::getEntries() const {
+    return entries;
+}
+
 void StagingArea::addEntry(const StagingEntry& e) {
     entries.insert(e.getPath(), e);
 }

@@ -16,6 +16,7 @@ public:
     const std::string& getReference(const std::string& branchName) const;
 
     void removeReference(const std::string& branchName);
+    void clear();
     bool hasReference(const std::string& branchName) const;
 };
 
