@@ -11,7 +11,7 @@ private:
     int currentSize;
 
     void resize() {
-        int newCapacity = capacity * 2;
+        int newCapacity = (capacity == 0) ? 16 : capacity * 2;
         T* newHeap = new T[newCapacity];
 
         for (int i = 0; i < currentSize; i++)
@@ -117,7 +117,7 @@ public:
         while (index > 0) {
             int parent = (index - 1) / 2;
 
-            if (heap[parent] <= heap[index])
+            if (heap[parent] >= heap[index])
                 break;
 
             swapElements(parent, index);
@@ -145,23 +145,21 @@ public:
         while (true) {
             int left = 2 * index + 1;
             int right = 2 * index + 2;
-            int smallest = index;
+            int largest = index;
 
-            if (left < currentSize &&
-                heap[left] < heap[smallest]) {
-                smallest = left;
+            if (left < currentSize && heap[left] > heap[largest]) {
+                largest = left;
             }
 
-            if (right < currentSize &&
-                heap[right] < heap[smallest]) {
-                smallest = right;
+            if (right < currentSize && heap[right] > heap[largest]) {
+                largest = right;
             }
 
-            if (smallest == index)
+            if (largest == index)
                 break;
 
-            swapElements(index, smallest);
-            index = smallest;
+            swapElements(index, largest);
+            index = largest;
         }
 
         return result;
