@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 #include "IRepositoryStorage.h"
+#include "IWorkspace.h"
 
 class Repository;
 
@@ -12,6 +13,7 @@ public:
     virtual ~IStorageFactory() = default;
 
     virtual std::unique_ptr<IRepositoryStorage> openStorage(const std::string& path, Repository& repo) const = 0;
+    virtual std::unique_ptr<IWorkspace> openWorkspace(const std::string& path) const = 0;
 };
 
 #endif

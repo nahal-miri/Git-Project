@@ -6,6 +6,7 @@
 class StorageFactory : public IStorageFactory {
 public:
     std::unique_ptr<IRepositoryStorage> openStorage(const std::string& path, Repository& repo) const override;
+    std::unique_ptr<IWorkspace> openWorkspace(const std::string& path) const override;
 };
 
 #endif
