@@ -4,11 +4,14 @@
 #include <string>
 #include "../core/Repository.h"
 #include "../storage/IStorageFactory.h"
+#include "../datastructures/AVLTree.h"
+#include "../storage/IWorkspace.h"
 
 class ServiceContext {
 private:
     Repository repo;
     std::unique_ptr<IRepositoryStorage> storagePtr;
+    std::unique_ptr<IWorkspace> workspacePtr;
 
 public:
     ServiceContext(const IStorageFactory& factory, const std::string& rootPath);
@@ -17,6 +20,18 @@ public:
 
     Repository& repository() { return repo; }
     IRepositoryStorage& storage() { return *storagePtr; }
+    IWorkspace& workspace() { return *workspacePtr; }
+    
+    std::string headCommitId();
+    Commit& commitById(const std::string& id);
+
+    AVLTree<std::string, std::string> snapshotOf(const std::string& commitId);
+    AVLTree<std::string, std::string> workingSnapshot();
+    std::string readTracked(const std::string& commitId, const std::string& path);
+
+    void stageContent(const std::string& path, const std::string& content);
+    void stageDeletion(const std::string& path);
+    void unstage(const std::string& path);
 };
 
 #endif
