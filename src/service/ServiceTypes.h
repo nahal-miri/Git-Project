@@ -34,4 +34,9 @@ struct CommitDetails {
     MyArrayList<std::string> deletedFiles;
 };
 
+struct BranchInfo {
+    std::string name;
+    bool active = false;
+};
+
 #endif

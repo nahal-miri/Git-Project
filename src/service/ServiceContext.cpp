@@ -84,6 +84,26 @@ std::string ServiceContext::readTracked(const std::string& commitId, const std::
     return storagePtr->readCommitFile(file->getIsPhysical() ? commitId : file->getSourceCommitId(), path);
 }
 
+bool ServiceContext::isClean() {
+    if (!repo.getStagingArea().isEmpty())
+        return false;
+
+    AVLTree<std::string, std::string> head = snapshotOf(headCommitId());
+    AVLTree<std::string, std::string> working = workingSnapshot();
+
+    if (head.size() != working.size())
+        return false;
+
+    MyArrayList<std::string> paths = working.keys();
+
+    for (int i = 0; i < paths.size(); i++) {
+        if (!head.contains(paths.get(i)) || head.search(paths.get(i)) != working.search(paths.get(i)))
+            return false;
+    }
+
+    return true;
+}
+
 void ServiceContext::stageContent(const std::string& path, const std::string& content) {
     AVLTree<std::string, std::string> head = snapshotOf(headCommitId());
     std::string hash = Hasher::hashBlob(content);
@@ -122,6 +142,20 @@ void ServiceContext::unstage(const std::string& path) {
 
     repo.getStagingArea().removeEntry(path);
     storagePtr->removeStagedFile(path);
+}
+
+void ServiceContext::switchFiles(const std::string& fromCommit, const std::string& toCommit) {
+    AVLTree<std::string, std::string> to = snapshotOf(toCommit);
+    MyArrayList<std::string> oldPaths = snapshotOf(fromCommit).keys();
+    MyArrayList<std::string> newPaths = to.keys();
+
+    for (int i = 0; i < oldPaths.size(); i++) {
+        if (!to.contains(oldPaths.get(i)))
+            workspacePtr->remove(oldPaths.get(i));
+    }
+
+    for (int i = 0; i < newPaths.size(); i++)
+        workspacePtr->write(newPaths.get(i), readTracked(toCommit, newPaths.get(i)));
 }
 
 AVLTree<std::string, TrackedFile> ServiceContext::buildFileList(const std::string& parent) {
@@ -223,4 +257,9 @@ void ServiceContext::requireAuthor() {
 void ServiceContext::requireCommits() {
     if (repo.getCommits().isEmpty())
         throw VcsException("No commits yet");
+}
+
+void ServiceContext::requireClean() {
+    if (!isClean())
+        throw VcsException("Working Area or staging has uncommitted changes");
 }

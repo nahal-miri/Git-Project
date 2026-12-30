@@ -31,10 +31,13 @@ public:
     AVLTree<std::string, std::string> snapshotOf(const std::string& commitId);
     AVLTree<std::string, std::string> workingSnapshot();
     std::string readTracked(const std::string& commitId, const std::string& path);
+    bool isClean();
 
     void stageContent(const std::string& path, const std::string& content);
     void stageDeletion(const std::string& path);
     void unstage(const std::string& path);
+
+    void switchFiles(const std::string& fromCommit, const std::string& toCommit);
 
     std::string createCommit(const std::string& message);
 
@@ -42,6 +45,7 @@ public:
     void requireNoMerge();
     void requireAuthor();
     void requireCommits();
+    void requireClean();
 };
 
 #endif
