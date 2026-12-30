@@ -154,14 +154,13 @@ void RepositoryStorage::checkRelativePath(const std::string& filePath) {
 }
 
 void RepositoryStorage::saveCommits() {
+    MyArrayList<std::string> ids = repository.getCommits().keys();
     std::string index;
 
-    repository.getCommits().preorderTraversal(
-        [this, &index](const std::string& hash, const Commit& commit) {
-            saveOneCommit(commit);
-            writeString(index, hash);
-        }
-    );
+    for (int i = 0; i < ids.size(); i++) {
+        saveOneCommit(repository.getCommits().search(ids.get(i)));
+        writeString(index, ids.get(i));
+    }
 
     FileManager::writeFile(gitPath("commits/index"), index);
 }
@@ -183,13 +182,16 @@ void RepositoryStorage::saveOneCommit(const Commit& commit) {
     const AVLTree<std::string, TrackedFile>& files = commit.getFiles();
     writeString(content, std::to_string(files.size()));
 
-    files.inorderTraversal([&content](const std::string&, const TrackedFile& file) {
-            writeString(content, file.getPath());
-            writeString(content, file.getContentHash());
-            writeString(content, file.getIsPhysical() ? "1" : "0");
-            writeString(content, file.getSourceCommitId());
-        }
-    );
+    MyArrayList<std::string> paths = files.keys();
+
+    for (int i = 0; i < paths.size(); i++) {
+        const TrackedFile& file = files.search(paths.get(i));
+
+        writeString(content, file.getPath());
+        writeString(content, file.getContentHash());
+        writeString(content, file.getIsPhysical() ? "1" : "0");
+        writeString(content, file.getSourceCommitId());
+    }
 
     FileManager::writeFile(path, content);
 }
@@ -235,24 +237,25 @@ void RepositoryStorage::loadOneCommit(const std::string& hash) {
 }
 
 void RepositoryStorage::saveBranches() {
+    MyArrayList<std::string> names = repository.getBranches().names();
     std::string index;
 
-    repository.getBranches().preorderTraversalWithParent(
-        [this, &index](const std::string& branchName, const std::string* parentName) {
-            std::string commitHash;
+    for (int i = 0; i < names.size(); i++) {
+        const std::string& branchName = names.get(i);
+        const std::string* parentName = repository.getBranches().getParentName(branchName);
+        std::string commitHash;
 
-            if (repository.getReferences().hasReference(branchName))
-                commitHash = repository.getReferences().getReference(branchName);
+        if (repository.getReferences().hasReference(branchName))
+            commitHash = repository.getReferences().getReference(branchName);
 
-            std::string content;
-            writeString(content, commitHash);
-            writeString(content, parentName == nullptr ? "" : *parentName);
-            writeString(content, repository.getBranches().getForkPoint(branchName));
+        std::string content;
+        writeString(content, commitHash);
+        writeString(content, parentName == nullptr ? "" : *parentName);
+        writeString(content, repository.getBranches().getForkPoint(branchName));
 
-            FileManager::writeFile(gitPath("refs/heads/" + branchName), content);
-            writeString(index, branchName);
-        }
-    );
+        FileManager::writeFile(gitPath("refs/heads/" + branchName), content);
+        writeString(index, branchName);
+    }
 
     FileManager::writeFile(gitPath("branches"), index);
 }
@@ -345,15 +348,17 @@ void RepositoryStorage::loadConfig() {
 }
 
 void RepositoryStorage::saveStagingArea() {
+    const AVLTree<std::string, StagingEntry>& entries = repository.getStagingArea().getEntries();
+    MyArrayList<std::string> paths = entries.keys();
     std::string content;
 
-    repository.getStagingArea().getEntries().inorderTraversal(
-        [&content](const std::string&, const StagingEntry& entry) {
-            writeString(content, entry.getPath());
-            writeString(content, std::to_string(entry.getType()));
-            writeString(content, entry.getContentHash());
-        }
-    );
+    for (int i = 0; i < paths.size(); i++) {
+        const StagingEntry& entry = entries.search(paths.get(i));
+
+        writeString(content, entry.getPath());
+        writeString(content, std::to_string(entry.getType()));
+        writeString(content, entry.getContentHash());
+    }
 
     FileManager::writeFile(gitPath("staging/index"), content);
 }
