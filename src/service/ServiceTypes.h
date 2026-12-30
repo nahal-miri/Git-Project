@@ -20,4 +20,18 @@ struct StatusReport {
     MyArrayList<std::string> untracked;
 };
 
+struct CommitInfo {
+    std::string id;
+    std::string author;
+    long long timestamp = 0;
+    std::string message;
+};
+
+struct CommitDetails {
+    CommitInfo info;
+    std::string parentId;
+    MyArrayList<std::string> changedFiles;
+    MyArrayList<std::string> deletedFiles;
+};
+
 #endif

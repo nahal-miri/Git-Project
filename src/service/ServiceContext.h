@@ -26,6 +26,7 @@ public:
     
     std::string headCommitId();
     Commit& commitById(const std::string& id);
+    std::string resolveCommitId(const std::string& idOrPrefix);
 
     AVLTree<std::string, std::string> snapshotOf(const std::string& commitId);
     AVLTree<std::string, std::string> workingSnapshot();
@@ -40,6 +41,7 @@ public:
     void requireAttached();
     void requireNoMerge();
     void requireAuthor();
+    void requireCommits();
 };
 
 #endif

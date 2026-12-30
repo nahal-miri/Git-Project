@@ -26,6 +26,30 @@ Commit& ServiceContext::commitById(const std::string& id) {
     return repo.getCommits().search(id);
 }
 
+std::string ServiceContext::resolveCommitId(const std::string& idOrPrefix) {
+    if (repo.hasCommit(idOrPrefix))
+        return idOrPrefix;
+
+    std::string match;
+    int matches = 0;
+
+    if (idOrPrefix.size() >= 4) {
+        MyArrayList<std::string> ids = repo.getCommits().keys();
+
+        for (int i = 0; i < ids.size(); i++) {
+            if (ids.get(i).compare(0, idOrPrefix.size(), idOrPrefix) == 0) {
+                match = ids.get(i);
+                matches++;
+            }
+        }
+    }
+
+    if (matches != 1)
+        throw VcsException("Invalid or ambiguous commit id: " + idOrPrefix);
+
+    return match;
+}
+
 AVLTree<std::string, std::string> ServiceContext::snapshotOf(const std::string& commitId) {
     AVLTree<std::string, std::string> result;
 
@@ -194,4 +218,9 @@ void ServiceContext::requireNoMerge() {
 void ServiceContext::requireAuthor() {
     if (repo.getConfig().getAuthorName().empty() || repo.getConfig().getAuthorEmail().empty())
         throw VcsException("Run 'git register \"name\" email' first");
+}
+
+void ServiceContext::requireCommits() {
+    if (repo.getCommits().isEmpty())
+        throw VcsException("No commits yet");
 }
