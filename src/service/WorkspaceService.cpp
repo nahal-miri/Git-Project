@@ -6,13 +6,17 @@ WorkspaceService::WorkspaceService(ServiceContext& serviceContext) : context(ser
 static AVLTree<std::string, std::string> trackedFiles(ServiceContext& context) {
     AVLTree<std::string, std::string> tracked = context.snapshotOf(context.headCommitId());
 
-    context.repository().getStagingArea().getEntries().inorderTraversal(
-        [&tracked](const std::string& path, const StagingEntry& entry) {
-            if (entry.getType() != DELETED)
-                tracked.insert(path, entry.getContentHash());
-            else if (tracked.contains(path))
-                tracked.remove(path);
-        });
+    const AVLTree<std::string, StagingEntry>& entries = context.repository().getStagingArea().getEntries();
+    MyArrayList<std::string> paths = entries.keys();
+
+    for (int i = 0; i < paths.size(); i++) {
+        const StagingEntry& entry = entries.search(paths.get(i));
+
+        if (entry.getType() != DELETED)
+            tracked.insert(paths.get(i), entry.getContentHash());
+        else if (tracked.contains(paths.get(i)))
+            tracked.remove(paths.get(i));
+    }
 
     return tracked;
 }
@@ -24,14 +28,15 @@ void WorkspaceService::add(const std::string& path) {
     MyArrayList<std::string> files = context.workspace().listFiles(target);
     AVLTree<std::string, std::string> tracked = trackedFiles(context);
     MyArrayList<std::string> missing;
+    MyArrayList<std::string> trackedPaths = tracked.keys();
 
-    tracked.inorderTraversal([&](const std::string& file, const std::string&) {
-        bool inside = target.empty() || file == target
-            || file.compare(0, target.size() + 1, target + "/") == 0;
+    for (int i = 0; i < trackedPaths.size(); i++) {
+        const std::string& file = trackedPaths.get(i);
+        bool inside = target.empty() || file == target || file.compare(0, target.size() + 1, target + "/") == 0;
 
         if (inside && !context.workspace().fileExists(file))
             missing.add(file);
-    });
+    }
 
     if (!target.empty() && files.isEmpty() && missing.isEmpty()
         && !context.repository().getStagingArea().hasEntry(target))
@@ -94,14 +99,7 @@ void WorkspaceService::restore(const std::string& path, bool staged) {
 MyArrayList<std::string> WorkspaceService::listTrackedFiles() {
     context.load();
 
-    MyArrayList<std::string> result;
-
-    trackedFiles(context).inorderTraversal(
-        [&result](const std::string& path, const std::string&) {
-            result.add(path);
-        });
-
-    return result;
+    return trackedFiles(context).keys();
 }
 
 StatusReport WorkspaceService::status() {
@@ -121,30 +119,40 @@ StatusReport WorkspaceService::status() {
     for (int i = 0; i < conflicts.size(); i++)
         report.conflicts.add(conflicts.get(i).getFilePath());
 
-    repo.getStagingArea().getEntries().inorderTraversal(
-        [&report](const std::string& path, const StagingEntry& entry) {
-            FileChange change;
-            change.path = path;
-            change.type = entry.getType() == ADDED ? "new"
-                : entry.getType() == MODIFIED ? "modified" : "deleted";
-            report.staged.add(change);
-        });
+    const AVLTree<std::string, StagingEntry>& entries = repo.getStagingArea().getEntries();
+    MyArrayList<std::string> stagedPaths = entries.keys();
+
+    for (int i = 0; i < stagedPaths.size(); i++) {
+        StagingType type = entries.search(stagedPaths.get(i)).getType();
+
+        FileChange change;
+        change.path = stagedPaths.get(i);
+        change.type = type == ADDED ? "new" : type == MODIFIED ? "modified" : "deleted";
+        report.staged.add(change);
+    }
 
     AVLTree<std::string, std::string> reference = trackedFiles(context);
     AVLTree<std::string, std::string> head = context.snapshotOf(context.headCommitId());
     AVLTree<std::string, std::string> working = context.workingSnapshot();
 
-    reference.inorderTraversal([&](const std::string& path, const std::string& hash) {
+    MyArrayList<std::string> referencePaths = reference.keys();
+    MyArrayList<std::string> workingPaths = working.keys();
+
+    for (int i = 0; i < referencePaths.size(); i++) {
+        const std::string& path = referencePaths.get(i);
+
         if (!working.contains(path))
             report.deleted.add(path);
-        else if (working.search(path) != hash)
+        else if (working.search(path) != reference.search(path))
             report.modified.add(path);
-    });
+    }
 
-    working.inorderTraversal([&](const std::string& path, const std::string&) {
+    for (int i = 0; i < workingPaths.size(); i++) {
+        const std::string& path = workingPaths.get(i);
+
         if (!head.contains(path) && !repo.getStagingArea().hasEntry(path))
             report.untracked.add(path);
-    });
+    }
 
     return report;
 }

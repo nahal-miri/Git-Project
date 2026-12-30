@@ -13,6 +13,8 @@ private:
     std::unique_ptr<IRepositoryStorage> storagePtr;
     std::unique_ptr<IWorkspace> workspacePtr;
 
+    AVLTree<std::string, TrackedFile> buildFileList(const std::string& parent);
+    
 public:
     ServiceContext(const IStorageFactory& factory, const std::string& rootPath);
 
@@ -32,6 +34,12 @@ public:
     void stageContent(const std::string& path, const std::string& content);
     void stageDeletion(const std::string& path);
     void unstage(const std::string& path);
+
+    std::string createCommit(const std::string& message);
+
+    void requireAttached();
+    void requireNoMerge();
+    void requireAuthor();
 };
 
 #endif

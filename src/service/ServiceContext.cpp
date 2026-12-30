@@ -1,5 +1,6 @@
 #include "ServiceContext.h"
 #include "../algorithms/Hasher.h"
+#include <chrono>
 
 ServiceContext::ServiceContext(const IStorageFactory& factory, const std::string& rootPath)
     : storagePtr(factory.openStorage(rootPath, repo)), workspacePtr(factory.openWorkspace(rootPath)) {}
@@ -31,10 +32,11 @@ AVLTree<std::string, std::string> ServiceContext::snapshotOf(const std::string& 
     if (commitId.empty())
         return result;
 
-    commitById(commitId).getFiles().inorderTraversal(
-        [&result](const std::string& path, const TrackedFile& file) {
-            result.insert(path, file.getContentHash());
-        });
+    const AVLTree<std::string, TrackedFile>& files = commitById(commitId).getFiles();
+    MyArrayList<std::string> paths = files.keys();
+
+    for (int i = 0; i < paths.size(); i++)
+        result.insert(paths.get(i), files.search(paths.get(i)).getContentHash());
 
     return result;
 }
@@ -96,4 +98,100 @@ void ServiceContext::unstage(const std::string& path) {
 
     repo.getStagingArea().removeEntry(path);
     storagePtr->removeStagedFile(path);
+}
+
+AVLTree<std::string, TrackedFile> ServiceContext::buildFileList(const std::string& parent) {
+    AVLTree<std::string, TrackedFile> files;
+
+    if (!parent.empty()) {
+        const AVLTree<std::string, TrackedFile>& oldFiles = commitById(parent).getFiles();
+        MyArrayList<std::string> oldPaths = oldFiles.keys();
+
+        for (int i = 0; i < oldPaths.size(); i++) {
+            TrackedFile file = oldFiles.search(oldPaths.get(i));
+
+            if (file.getIsPhysical()) {
+                file.setIsPhysical(false);
+                file.setSourceCommitId(parent);
+            }
+
+            files.insert(oldPaths.get(i), file);
+        }
+    }
+
+    const AVLTree<std::string, StagingEntry>& entries = repo.getStagingArea().getEntries();
+    MyArrayList<std::string> stagedPaths = entries.keys();
+
+    for (int i = 0; i < stagedPaths.size(); i++) {
+        const std::string& path = stagedPaths.get(i);
+        const StagingEntry& entry = entries.search(path);
+
+        if (entry.getType() == DELETED) {
+            if (files.contains(path))
+                files.remove(path);
+        }
+        else if (!files.contains(path) || files.search(path).getContentHash() != entry.getContentHash()) {
+            TrackedFile file;
+            file.setPath(path);
+            file.setContentHash(entry.getContentHash());
+            file.setIsPhysical(true);
+            files.insert(path, file);
+        }
+    }
+
+    return files;
+}
+
+std::string ServiceContext::createCommit(const std::string& message) {
+    std::string parent = headCommitId();
+    std::string author = repo.getConfig().getAuthorName() + " <" + repo.getConfig().getAuthorEmail() + ">";
+    long long timestamp = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+
+    AVLTree<std::string, TrackedFile> files;
+    MyArrayList<std::string> paths = files.keys();
+
+    std::string data = "parent " + parent + "\n";
+
+    for (int i = 0; i < paths.size(); i++)
+        data += paths.get(i) + '\0' + files.search(paths.get(i)).getContentHash() + "\n";
+
+    data += "author " + author + "\ntime " + std::to_string(timestamp) + "\n\n" + message;
+
+    std::string id = Hasher::hashCommit(data);
+    Commit commit(id, parent, author, timestamp, message);
+
+    for (int i = 0; i < paths.size(); i++) {
+        const TrackedFile& file = files.search(paths.get(i));
+
+        if (file.getIsPhysical())
+            storagePtr->saveCommitFile(id, paths.get(i), storagePtr->readStagedFile(paths.get(i)));
+
+        commit.addFile(file);
+    }
+
+    repo.getCommits().insert(id, commit);
+    repo.getReferences().setReference(repo.getHead(), id);
+    repo.getBranches().addCommit(repo.getHead(), id);
+
+    repo.getStagingArea().clear();
+    storagePtr->saveRepository();
+    storagePtr->clearStagedFiles();
+
+    return id;
+}
+
+void ServiceContext::requireAttached() {
+    if (repo.isDetached())
+        throw VcsException("Not allowed in detached HEAD state");
+}
+
+void ServiceContext::requireNoMerge() {
+    if (repo.getMergeState().isInProgress())
+        throw VcsException("A merge is in progress; resolve or abort it first");
+}
+
+void ServiceContext::requireAuthor() {
+    if (repo.getConfig().getAuthorName().empty() || repo.getConfig().getAuthorEmail().empty())
+        throw VcsException("Run 'git register \"name\" email' first");
 }
