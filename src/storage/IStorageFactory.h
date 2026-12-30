@@ -14,6 +14,10 @@ public:
 
     virtual std::unique_ptr<IRepositoryStorage> openStorage(const std::string& path, Repository& repo) const = 0;
     virtual std::unique_ptr<IWorkspace> openWorkspace(const std::string& path) const = 0;
+
+    virtual std::string resolvePath(const std::string& base, const std::string& path) const = 0;
+    virtual bool hasRepository(const std::string& path) const = 0;
+    virtual bool isMissingOrEmpty(const std::string& path) const = 0;
 };
 
 #endif
