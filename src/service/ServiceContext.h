@@ -12,6 +12,8 @@ private:
     Repository repo;
     std::unique_ptr<IRepositoryStorage> storagePtr;
     std::unique_ptr<IWorkspace> workspacePtr;
+    const IStorageFactory& factory;
+    std::string root;
 
     AVLTree<std::string, TrackedFile> buildFileList(const std::string& parent);
     
@@ -19,10 +21,13 @@ public:
     ServiceContext(const IStorageFactory& factory, const std::string& rootPath);
 
     void load();
+    void open(const std::string& rootPath);
 
     Repository& repository() { return repo; }
     IRepositoryStorage& storage() { return *storagePtr; }
     IWorkspace& workspace() { return *workspacePtr; }
+    const IStorageFactory& storageFactory() const { return factory; }
+    const std::string& rootPath() const { return root; }
     
     std::string headCommitId();
     Commit& commitById(const std::string& id);

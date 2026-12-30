@@ -2,11 +2,19 @@
 #include "../algorithms/Hasher.h"
 #include <chrono>
 
-ServiceContext::ServiceContext(const IStorageFactory& factory, const std::string& rootPath)
-    : storagePtr(factory.openStorage(rootPath, repo)), workspacePtr(factory.openWorkspace(rootPath)) {}
+ServiceContext::ServiceContext(const IStorageFactory& storageFactory, const std::string& rootPath)
+    : factory(storageFactory) {
+    open(rootPath);
+}
 
 void ServiceContext::load() {
     storagePtr->loadRepository();
+}
+
+void ServiceContext::open(const std::string& rootPath) {
+    root = rootPath;
+    storagePtr = factory.openStorage(root, repo);
+    workspacePtr = factory.openWorkspace(root);
 }
 
 std::string ServiceContext::headCommitId() {

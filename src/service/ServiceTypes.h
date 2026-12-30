@@ -45,4 +45,12 @@ struct MergeResult {
     MyArrayList<std::string> conflicts;
 };
 
+struct PullRequestInfo {
+    int id = 0;
+    std::string title;
+    std::string source;
+    std::string target;
+    std::string status;
+};
+
 #endif
