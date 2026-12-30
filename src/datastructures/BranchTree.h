@@ -3,6 +3,7 @@
 
 #include "../exceptions/VcsException.h"
 #include "MyLinkedList.h"
+#include "MyArrayList.h"
 #include <string>
 
 template <typename T>
@@ -149,6 +150,17 @@ private:
         return node;
     }
 
+
+    void collectNames(Node* node, MyArrayList<T>& result) const {
+        if (node == nullptr)
+            return;
+
+        result.add(node->data);
+
+        for (Node* child = node->firstChild; child != nullptr; child = child->nextSibling)
+            collectNames(child, result);
+    }
+
 public:
     BranchTree() {
         root = nullptr;
@@ -208,6 +220,12 @@ public:
 
     ~BranchTree() {
         clear();
+    }
+
+    MyArrayList<T> names() const {
+        MyArrayList<T> result;
+        collectNames(root, result);
+        return result;
     }
 
     void setRoot(const T& value) {

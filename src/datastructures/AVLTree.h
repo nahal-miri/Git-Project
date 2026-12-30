@@ -2,6 +2,7 @@
 #define AVL_TREE_H
 
 #include "../exceptions/VcsException.h"
+#include "MyArrayList.h"
 
 template <typename K, typename V>
 class AVLTree {
@@ -44,10 +45,7 @@ private:
     }
 
     void updateHeight(Node* node) {
-        node->height = 1 + max(
-            getHeight(node->left),
-            getHeight(node->right)
-        );
+        node->height = 1 + max(getHeight(node->left), getHeight(node->right));
     }
 
     Node* rotateRight(Node* y) {
@@ -217,6 +215,15 @@ private:
         inorderTraversal(node->right, action);
     }
 
+    void collectKeys(Node* node, MyArrayList<K>& result) const {
+        if (node == nullptr)
+            return;
+
+        collectKeys(node->left, result);
+        result.add(node->key);
+        collectKeys(node->right, result);
+    }
+
 public:
     AVLTree() {
         root = nullptr;
@@ -289,6 +296,21 @@ public:
             throw VcsException("AVLTree: Key not found");
 
         return result->value;
+    }
+
+    const V& search(const K& key) const {
+        Node* result = findNode(root, key);
+
+        if (result == nullptr)
+            throw VcsException("AVLTree: Key not found");
+
+        return result->value;
+    }
+
+    MyArrayList<K> keys() const {
+        MyArrayList<K> result;
+        collectKeys(root, result);
+        return result;
     }
 
     template <typename Func>

@@ -2,6 +2,7 @@
 #define BST_H
 
 #include "../exceptions/VcsException.h"
+#include "MyArrayList.h"
 
 template <typename K, typename V>
 class BST {
@@ -140,6 +141,15 @@ private:
         preorderTraversal(node->right, action);
     }
 
+    void collectKeys(Node* node, MyArrayList<K>& result) const {
+        if (node == nullptr)
+            return;
+
+        result.add(node->key);
+        collectKeys(node->left, result);
+        collectKeys(node->right, result);
+    }
+
 public:
     BST() {
         root = nullptr;
@@ -212,6 +222,12 @@ public:
             throw VcsException("BST: Key not found");
 
         return result->value;
+    }
+
+    MyArrayList<K> keys() const {
+        MyArrayList<K> result;
+        collectKeys(root, result);
+        return result;
     }
 
     template <typename Func>
