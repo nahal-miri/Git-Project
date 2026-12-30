@@ -39,4 +39,10 @@ struct BranchInfo {
     bool active = false;
 };
 
+struct MergeResult {
+    bool upToDate = false;
+    std::string commitId;
+    MyArrayList<std::string> conflicts;
+};
+
 #endif
