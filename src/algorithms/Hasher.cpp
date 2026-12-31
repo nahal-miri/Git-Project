@@ -1,7 +1,7 @@
 #include "Hasher.h"
 
 #include <openssl/evp.h>
-#include <stdexcept>
+#include "../exceptions/VcsException.h"
 
 std::string Hasher::hashObject(const std::string& type, const std::string& content) {
     std::string data = type + " " + std::to_string(content.size());
@@ -11,24 +11,24 @@ std::string Hasher::hashObject(const std::string& type, const std::string& conte
     EVP_MD_CTX* context = EVP_MD_CTX_new();
 
     if (context == nullptr)
-        throw std::runtime_error("Failed to create hash context");
+        throw VcsException("Failed to create hash context");
 
     unsigned char hash[EVP_MAX_MD_SIZE];
     unsigned int hashLength = 0;
 
     if (EVP_DigestInit_ex(context, EVP_sha1(), nullptr) != 1) {
         EVP_MD_CTX_free(context);
-        throw std::runtime_error("Failed to initialize SHA-1");
+        throw VcsException("Failed to initialize SHA-1");
     }
 
     if (EVP_DigestUpdate(context, data.data(), data.size()) != 1) {
         EVP_MD_CTX_free(context);
-        throw std::runtime_error("Failed to update SHA-1");
+        throw VcsException("Failed to update SHA-1");
     }
 
     if (EVP_DigestFinal_ex(context, hash, &hashLength) != 1) {
         EVP_MD_CTX_free(context);
-        throw std::runtime_error("Failed to finalize SHA-1");
+        throw VcsException("Failed to finalize SHA-1");
     }
 
     EVP_MD_CTX_free(context);
