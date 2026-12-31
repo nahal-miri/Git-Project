@@ -3,6 +3,7 @@
 
 #include <string>
 #include "../service/RepositoryService.h"
+#include "../service/WorkspaceService.h"
 
 struct Command {
     static const int MAX_ARGS = 8;
@@ -15,6 +16,7 @@ class ConsoleView {
 private:
     ServiceContext& context;
     RepositoryService repositoryService;
+    WorkspaceService workspaceService;
 
     static Command parse(const std::string& line);
     static void expect(bool correct, const std::string& usage);
@@ -22,6 +24,7 @@ private:
     bool execute(const Command& command);
     void printHelp() const;
     bool repositoryCommand(const Command& command);
+    bool workspaceCommand(const Command& command);
 
 public:
     explicit ConsoleView(ServiceContext& serviceContext);
