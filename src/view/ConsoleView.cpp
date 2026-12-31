@@ -5,7 +5,8 @@
 
 ConsoleView::ConsoleView(ServiceContext& serviceContext)
     : context(serviceContext), repositoryService(serviceContext),
-    workspaceService(serviceContext), commitService(serviceContext) {}
+    workspaceService(serviceContext), commitService(serviceContext),
+    historyService(serviceContext), branchService(serviceContext) {}
 
 void ConsoleView::run() {
     std::string line;
@@ -37,7 +38,9 @@ void ConsoleView::run() {
 }
 
 bool ConsoleView::execute(const Command& command) {
-    return repositoryCommand(command) || workspaceCommand(command) || commitCommand(command);
+    return repositoryCommand(command) || workspaceCommand(command)
+    || commitCommand(command) || historyCommand(command)
+    || branchCommand(command);
 }
 
 Command ConsoleView::parse(const std::string& line) {
@@ -89,6 +92,11 @@ void ConsoleView::printHelp() const {
     std::cout << "  git ls-files\n";
     std::cout << "  git status\n";
     std::cout << "  git commit -m \"<message>\"\n";
+    std::cout << "  git log\n";
+    std::cout << "  git show <commit_id>\n";
+    std::cout << "  git search \"<keyword>\"\n";
+    std::cout << "  git branch [name]\n";
+    std::cout << "  git checkout <branch | commit_id>\n";
     std::cout << "  help\n";
     std::cout << "  exit\n";
 }
