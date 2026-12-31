@@ -48,35 +48,32 @@ MyArrayList<CommitInfo> HistoryService::log() {
 
     BranchTree<std::string>& tree = repo.getBranches();
     std::string branch = repo.getHead();
-    int index = tree.getHistory(branch).size() - 1;
+    MyArrayList<std::string> commits = tree.getHistory(branch).newestFirst();
+    int start = 0;
 
     while (true) {
-        const MyLinkedList<std::string>& history = tree.getHistory(branch);
-
-        for (int i = index; i >= 0; i--)
-            result.add(infoOf(history.get(i)));
+        for (int i = start; i < commits.size(); i++)
+            result.add(infoOf(commits.get(i)));
 
         std::string fork = tree.getForkPoint(branch);
 
         if (fork.empty())
             break;
 
-        index = -1;
+        start = -1;
 
-        while (index < 0) {
+        while (start < 0) {
             const std::string* parent = tree.getParentName(branch);
 
             if (parent == nullptr)
                 return result;
 
             branch = *parent;
+            commits = tree.getHistory(branch).newestFirst();
 
-            const MyLinkedList<std::string>& parentHistory =
-                tree.getHistory(branch);
-
-            for (int i = parentHistory.size() - 1; i >= 0 && index < 0; i--) {
-                if (parentHistory.get(i) == fork)
-                    index = i;
+            for (int i = 0; i < commits.size() && start < 0; i++) {
+                if (commits.get(i) == fork)
+                    start = i;
             }
         }
     }
@@ -103,7 +100,6 @@ CommitDetails HistoryService::show(const std::string& commitId) {
     }
 
     AVLTree<std::string, std::string> current = context.snapshotOf(id);
-
     MyArrayList<std::string> oldPaths = context.snapshotOf(details.parentId).keys();
 
     for (int i = 0; i < oldPaths.size(); i++) {
@@ -125,7 +121,6 @@ MyArrayList<CommitInfo> HistoryService::search(const std::string& keyword) {
 
     for (int i = 0; i < ids.size(); i++) {
         const Commit& commit = context.commitById(ids.get(i));
-
         HistorySearchHit hit;
         size_t position = commit.getMessage().find(keyword);
 
@@ -143,11 +138,8 @@ MyArrayList<CommitInfo> HistoryService::search(const std::string& keyword) {
 
     MyArrayList<CommitInfo> result;
 
-    while (!hits.isEmpty()) {
-        HistorySearchHit hit = hits.top();
-        hits.pop();
-        result.add(infoOf(hit.id));
-    }
+    while (!hits.isEmpty())
+        result.add(infoOf(hits.pop().id));
 
     return result;
 }

@@ -2,6 +2,7 @@
 #define MY_LINKED_LIST_H
 
 #include "../exceptions/VcsException.h"
+#include "MyArrayList.h"
 
 template <typename T>
 class MyLinkedList {
@@ -132,6 +133,15 @@ public:
         }
 
         return current->data;
+    }
+
+    MyArrayList<T> newestFirst() const {
+        MyArrayList<T> result;
+
+        for (Node* current = tail; current != nullptr; current = current->prev)
+            result.add(current->data);
+
+        return result;
     }
 
     void removeFirst() {
