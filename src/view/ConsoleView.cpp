@@ -4,7 +4,8 @@
 #include <iostream>
 
 ConsoleView::ConsoleView(ServiceContext& serviceContext)
-    : context(serviceContext), repositoryService(serviceContext), workspaceService(serviceContext) {}
+    : context(serviceContext), repositoryService(serviceContext),
+    workspaceService(serviceContext), commitService(serviceContext) {}
 
 void ConsoleView::run() {
     std::string line;
@@ -36,7 +37,7 @@ void ConsoleView::run() {
 }
 
 bool ConsoleView::execute(const Command& command) {
-    return repositoryCommand(command) || workspaceCommand(command);
+    return repositoryCommand(command) || workspaceCommand(command) || commitCommand(command);
 }
 
 Command ConsoleView::parse(const std::string& line) {
@@ -87,6 +88,7 @@ void ConsoleView::printHelp() const {
     std::cout << "  git restore [--staged] <file>\n";
     std::cout << "  git ls-files\n";
     std::cout << "  git status\n";
+    std::cout << "  git commit -m \"<message>\"\n";
     std::cout << "  help\n";
     std::cout << "  exit\n";
 }
